@@ -1,0 +1,10 @@
+/* Thẻ bài viết dùng chung */
+.card {
+    background-color: var(--mau-nen-phu);
+    border: 1px solid var(--mau-vien);
+    border-radius: 10px;
+    overflow: hidden;
+}
+.card__body  { padding: 16px; }
+.card__title { margin: 0 0 8px; font-size: 1.1rem; }
+.card__meta  { color: var(--mau-chu-phu); font-size: 0.85rem; }

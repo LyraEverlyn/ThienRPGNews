@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - ThienRPG News</title>
+
+    <!-- MÀU SẮC: chỉ khai báo trong themes/ (nạp TRƯỚC để các file sau dùng biến) -->
+    <link rel="stylesheet" href="~/css/themes/default.css" asp-append-version="true" />
+
+    <!-- BỐ CỤC dùng chung mọi trang: components/ -->
+    <link rel="stylesheet" href="~/css/components/_base.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/components/_nav.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/components/_button.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/components/_card.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/components/_section.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/components/_footer.css" asp-append-version="true" />
+
+    <!-- BỐ CỤC riêng từng trang: mỗi trang tự nạp file CSS trùng tên ở đây -->
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body>
+    <header>
+        <nav class="site-nav">
+            <a class="site-nav__brand" asp-area="" asp-controller="Home" asp-action="Index">ThienRPG News</a>
+            <ul class="site-nav__menu">
+                <li><a asp-area="" asp-controller="Home" asp-action="Index">Trang chủ</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="site-main">
+        @RenderBody()
+    </main>
+
+    <footer class="site-footer">
+        <div class="site-footer__inner">
+            &copy; 2027 - ThienRPG News
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

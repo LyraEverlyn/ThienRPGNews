@@ -1,0 +1,12 @@
+/* Chân trang */
+.site-footer {
+    border-top: 1px solid var(--mau-vien);
+    color: var(--mau-chu-phu);
+}
+.site-footer__inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 16px;
+    text-align: center;
+    font-size: 0.9rem;
+}

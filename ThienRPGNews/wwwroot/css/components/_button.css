@@ -1,0 +1,18 @@
+/* Nút bấm dùng chung */
+.btn {
+    display: inline-block;
+    padding: 8px 18px;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    font-size: 0.95rem;
+    cursor: pointer;
+    color: #fff;
+    background-color: var(--mau-chinh);
+}
+.btn:hover { background-color: var(--mau-chinh-dam); }
+
+.btn--ghost {
+    background-color: transparent;
+    border-color: var(--mau-vien);
+    color: var(--mau-chu);
+}

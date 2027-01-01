@@ -1,0 +1,24 @@
+/* ============================================================
+   BẢNG MÀU  —  CHỈ SỬA MÀU Ở ĐÂY
+   Muốn đổi tông màu cho cả web: chỉ cần sửa file này.
+   Các file .css khác KHÔNG gõ mã màu trực tiếp,
+   mà gọi qua biến, ví dụ: color: var(--mau-chu);
+   ============================================================ */
+:root {
+    /* Màu thương hiệu / màu nhấn */
+    --mau-chinh:       #e63946;
+    --mau-chinh-dam:   #b5232f;
+
+    /* Nền & chữ */
+    --mau-nen:         #0f1115;  /* nền trang */
+    --mau-nen-phu:     #1a1d24;  /* nền thẻ, khối */
+    --mau-chu:         #e8e8ea;  /* chữ chính */
+    --mau-chu-phu:     #a0a3ab;  /* chữ phụ / mờ */
+
+    /* Đường viền */
+    --mau-vien:        #2a2e37;
+
+    /* Liên kết */
+    --mau-link:        #ff8fa3;
+    --mau-link-hover:  #ffffff;
+}
