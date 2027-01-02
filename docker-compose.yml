@@ -1,0 +1,73 @@
+# ============================================================================
+#  docker-compose.yml  —  MÔI TRƯỜNG LOCAL (phát triển trên máy của bạn)
+# ----------------------------------------------------------------------------
+#  Mục đích: dựng nhanh MySQL + Redis (và tùy chọn cả web app) để phát triển.
+#
+#  Cách dùng:
+#    • Chỉ bật DB + Redis để debug app bằng Visual Studio (khuyên dùng):
+#          docker compose up -d mysql redis
+#    • Bật toàn bộ, gồm cả web app chạy trong container:
+#          docker compose up -d --build
+#    • Dừng:
+#          docker compose down            (thêm -v để xóa luôn dữ liệu trong ổ đĩa)
+#
+#  • Cấu hình lấy từ file .env DÙNG CHUNG (xem .env.example).
+#  • Cổng MySQL (3306) và Redis (6379) được MỞ ra máy, để app chạy từ Visual Studio
+#    (qua localhost) có thể kết nối tới container.
+# ============================================================================
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: thienrpg-mysql-local
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data_local:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-p${MYSQL_ROOT_PASSWORD}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: thienrpg-redis-local
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data_local:/data
+
+  # Web app (tùy chọn khi chạy local — thường bạn sẽ debug bằng Visual Studio thay vì dùng service này).
+  app:
+    build:
+      context: .
+      dockerfile: ThienRPGNews/Dockerfile
+    container_name: thienrpg-app-local
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_HTTP_PORTS: "8080"
+      # Trong Docker, app nối tới DB/Redis qua TÊN SERVICE (ghi đè giá trị localhost trong .env).
+      ConnectionStrings__DatabaseConnection: "Server=mysql;Port=3306;Database=${MYSQL_DATABASE};User=${MYSQL_USER};Password=${MYSQL_PASSWORD};TreatTinyAsBoolean=true;"
+      ConnectionStrings__RedisConnection: "redis:6379"
+    ports:
+      - "8080:8080"
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_started
+
+volumes:
+  mysql_data_local:
+  redis_data_local:

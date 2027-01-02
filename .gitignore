@@ -57,6 +57,11 @@ appsettings.*.Local.json
 secrets.json
 *.user.json
 
+## Biến môi trường (chứa mật khẩu, khóa bí mật) — giữ lại .env.example làm mẫu
+.env
+.env.*
+!.env.example
+
 ## Hệ điều hành
 .DS_Store
 Thumbs.db

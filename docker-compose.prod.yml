@@ -1,0 +1,76 @@
+# ============================================================================
+#  docker-compose.prod.yml  —  MÔI TRƯỜNG PRODUCTION (chạy trên VPS thật)
+# ----------------------------------------------------------------------------
+#  Mục đích: chạy web app + MySQL + Redis trên máy chủ VPS.
+#
+#  Cách dùng trên VPS:
+#        docker compose -f docker-compose.prod.yml up -d --build
+#        docker compose -f docker-compose.prod.yml down
+#        docker compose -f docker-compose.prod.yml logs -f app
+#
+#  Khác với bản local:
+#    • KHÔNG mở cổng MySQL/Redis ra Internet (chỉ dùng nội bộ giữa các container) → an toàn hơn.
+#    • App nối DB/Redis qua tên service (mysql / redis).
+#    • restart: always để tự bật lại khi VPS khởi động lại hoặc container lỗi.
+#    • MySQL được giới hạn bộ nhớ cho hợp VPS nhỏ (xem phần "command" bên dưới).
+#
+#  • Dùng CHUNG file .env với bản local (xem .env.example).
+#  • LƯU Ý bộ nhớ: VPS 512MB RAM chạy đồng thời MySQL 8 + Redis + .NET là khá CHẬT.
+#    Nếu gặp tình trạng thiếu RAM, cân nhắc nâng RAM, hoặc tách MySQL ra dịch vụ DB riêng.
+# ============================================================================
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: thienrpg-mysql
+    restart: always
+    # Giảm bộ nhớ MySQL cho VPS nhỏ (buffer pool nhỏ, ít kết nối đồng thời).
+    command: --innodb-buffer-pool-size=64M --max-connections=50
+    env_file: .env
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-p${MYSQL_ROOT_PASSWORD}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: thienrpg-redis
+    restart: always
+    # Giới hạn RAM Redis và chính sách loại bỏ khi đầy (hợp cho việc làm cache).
+    command: --maxmemory 64mb --maxmemory-policy allkeys-lru
+    volumes:
+      - redis_data:/data
+
+  app:
+    build:
+      context: .
+      dockerfile: ThienRPGNews/Dockerfile
+    container_name: thienrpg-app
+    restart: always
+    env_file: .env
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_HTTP_PORTS: "8080"
+      # Trong Docker, app nối tới DB/Redis qua TÊN SERVICE (ghi đè giá trị localhost trong .env).
+      ConnectionStrings__DatabaseConnection: "Server=mysql;Port=3306;Database=${MYSQL_DATABASE};User=${MYSQL_USER};Password=${MYSQL_PASSWORD};TreatTinyAsBoolean=true;"
+      ConnectionStrings__RedisConnection: "redis:6379"
+    ports:
+      # Chỉ mở cổng của web app (nên đặt sau một reverse proxy như Nginx để gắn HTTPS).
+      - "8080:8080"
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_started
+
+volumes:
+  mysql_data:
+  redis_data:

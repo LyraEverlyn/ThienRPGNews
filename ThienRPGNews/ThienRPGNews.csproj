@@ -30,7 +30,7 @@
   <ItemGroup>
     <Folder Include="Models\DTOs\" />
     <Folder Include="Models\Entities\" />
-    <Folder Include="Models\ExepctionModels\" />
+    <Folder Include="Models\ExcepctionModels\" />
     <Folder Include="Models\EmailModels\" />
     <Folder Include="Models\ViewModels\" />
     <Folder Include="Middleware\" />
